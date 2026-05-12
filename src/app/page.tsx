@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import FadeIn from "./components/FadeIn";
 
 const highlights = [
   {
@@ -67,6 +68,7 @@ export default function Home() {
   const [isExampleOpen, setIsExampleOpen] = useState(false);
 
   return (
+    <FadeIn>
     <main className="min-h-screen bg-off-white text-[#221F1C]">
       <section className="w-full px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
         <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
@@ -82,7 +84,7 @@ export default function Home() {
           </p>
           <Link
             href="/questions/1"
-            className="mt-9 inline-flex w-full max-w-sm items-center justify-center rounded-md bg-coral px-6 py-4 text-base font-bold text-white shadow-lg shadow-[#E8523A]/20 transition hover:bg-[#d94831] focus:outline-none focus:ring-4 focus:ring-[#E8523A]/25 sm:w-auto"
+            className="mt-9 inline-flex w-full max-w-sm items-center justify-center rounded-md bg-coral px-6 py-4 text-base font-bold text-white shadow-lg shadow-[#E8523A]/20 transition hover:bg-[#c94530] focus:outline-none focus:ring-4 focus:ring-[#E8523A]/25 sm:w-auto"
           >
             Get Your Restart Kit — Free
           </Link>
@@ -168,5 +170,6 @@ export default function Home() {
         Built for Indian women returning to work. Free. No signup required.
       </footer>
     </main>
+    </FadeIn>
   );
 }

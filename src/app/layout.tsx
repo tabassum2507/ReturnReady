@@ -10,8 +10,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "ReturnReady",
-  description: "AI-powered return-to-work support for Indian women.",
+  title: "ReturnReady — Your Career Comeback Starts Here",
+  description:
+    "Free AI tool for Indian women returning to work after a career break. Get your LinkedIn summary, interview answer, and 30-day plan in 5 minutes.",
 };
 
 export default function RootLayout({

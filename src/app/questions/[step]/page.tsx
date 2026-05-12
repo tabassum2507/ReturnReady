@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, type ReactNode } from "react";
 import { useAnswers } from "../../context/AnswersContext";
+import FadeIn from "../../components/FadeIn";
 
 const totalSteps = 5;
 
@@ -71,6 +72,7 @@ export default function QuestionPage({ params }: QuestionPageProps) {
   }
 
   return (
+    <FadeIn>
     <main className="flex min-h-screen bg-off-white px-5 py-8 text-[#221F1C] sm:px-8 lg:px-12">
       <section className="mx-auto flex w-full max-w-3xl flex-col">
         <div className="mb-10">
@@ -203,7 +205,7 @@ export default function QuestionPage({ params }: QuestionPageProps) {
               <button
                 type="button"
                 onClick={handleNext}
-                className="ml-auto rounded-md bg-coral px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#E8523A]/20 transition hover:bg-[#d94831] focus:outline-none focus:ring-4 focus:ring-[#E8523A]/25"
+                className="ml-auto rounded-md bg-coral px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#E8523A]/20 transition hover:bg-[#c94530] focus:outline-none focus:ring-4 focus:ring-[#E8523A]/25"
               >
                 {isLastStep ? "Generate My Kit" : "Next"}
               </button>
@@ -212,6 +214,7 @@ export default function QuestionPage({ params }: QuestionPageProps) {
         </div>
       </section>
     </main>
+    </FadeIn>
   );
 }
 

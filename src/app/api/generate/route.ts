@@ -36,24 +36,47 @@ function buildUserPrompt({
 - What she is looking for now: ${targetRole || "Not specified"}
 - One thing she wants employers to know: ${oneThingToKnow || "Not specified"}
 
-Generate exactly three sections with these exact labels:
+Output exactly three sections. Use ONLY these exact labels followed by a colon — no markdown, no bold, no numbering, no extra headers:
+
 LINKEDIN_SUMMARY: 150–200 words. Confident, specific. Opens with her professional identity not the break. Ends with clear statement of intent.
 INTERVIEW_ANSWER: 2–3 sentences. Direct, no apology. Names the break reason. Pivots to what she brings back.
-ACTION_PLAN: Exactly 5 steps. Each step has a day range, a specific action, and one sentence explaining why it matters. Personalised to her role.`;
+ACTION_PLAN: Exactly 5 numbered steps. Each step has a day range, a specific action, and one sentence explaining why it matters. Personalised to her role.`;
 }
 
 function extractSection(text: string, label: string, nextLabels: string[]) {
-  const startToken = `${label}:`;
-  const startIndex = text.indexOf(startToken);
+  // Match both "LABEL:" and "## LABEL" / "**LABEL**" patterns
+  const patterns = [
+    `${label}:`,
+    `## ${label}`,
+    `**${label}**`,
+    `### ${label}`,
+  ];
 
-  if (startIndex === -1) {
-    return "";
+  let startIndex = -1;
+  let startTokenLength = 0;
+
+  for (const pattern of patterns) {
+    const idx = text.indexOf(pattern);
+    if (idx !== -1) {
+      startIndex = idx;
+      startTokenLength = pattern.length;
+      break;
+    }
   }
 
-  const contentStart = startIndex + startToken.length;
+  if (startIndex === -1) return "";
+
+  const contentStart = startIndex + startTokenLength;
+
   const nextIndex = nextLabels
-    .map((nextLabel) => text.indexOf(`${nextLabel}:`, contentStart))
-    .filter((index) => index !== -1)
+    .flatMap((nextLabel) => [
+      `${nextLabel}:`,
+      `## ${nextLabel}`,
+      `**${nextLabel}**`,
+      `### ${nextLabel}`,
+    ])
+    .map((token) => text.indexOf(token, contentStart))
+    .filter((i) => i !== -1)
     .sort((a, b) => a - b)[0];
 
   return text
@@ -63,7 +86,7 @@ function extractSection(text: string, label: string, nextLabels: string[]) {
     .trim();
 }
 
-function parseGeminiText(text: string) {
+function parseResponseText(text: string) {
   const linkedinSummary = extractSection(text, "LINKEDIN_SUMMARY", [
     "INTERVIEW_ANSWER",
     "ACTION_PLAN",
@@ -77,75 +100,69 @@ function parseGeminiText(text: string) {
     throw new Error("Missing required sections");
   }
 
-  return {
-    linkedinSummary,
-    interviewAnswer,
-    actionPlan,
-  };
+  return { linkedinSummary, interviewAnswer, actionPlan };
 }
 
-function errorResponse() {
+function errorResponse(message = "Generation failed. Please try again.") {
   return NextResponse.json(
-    { error: "Generation failed. Please try again." },
+    { error: message },
     { status: 500, headers: corsHeaders },
   );
 }
 
 export function OPTIONS() {
-  return new NextResponse(null, {
-    status: 204,
-    headers: corsHeaders,
-  });
+  return new NextResponse(null, { status: 204, headers: corsHeaders });
 }
 
 export async function POST(request: Request) {
   try {
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = process.env.GROQ_API_KEY;
 
     if (!apiKey) {
       return errorResponse();
     }
 
     const body = (await request.json()) as GenerateRequestBody;
+
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+      "https://api.groq.com/openai/v1/chat/completions",
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: systemPrompt }],
-          },
-          contents: [
-            {
-              role: "user",
-              parts: [{ text: buildUserPrompt(body) }],
-            },
+          model: "llama-3.3-70b-versatile",
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: buildUserPrompt(body) },
           ],
-          generationConfig: {
-            maxOutputTokens: 1500,
-            temperature: 0.7,
-          },
+          max_tokens: 1500,
+          temperature: 0.7,
         }),
       },
     );
 
     if (!response.ok) {
-      return errorResponse();
+      const message =
+        response.status === 429
+          ? "The AI service is busy right now. Please wait a moment and try again."
+          : "Generation failed. Please try again.";
+      return NextResponse.json(
+        { error: message },
+        { status: response.status, headers: corsHeaders },
+      );
     }
 
     const data = await response.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const text = data?.choices?.[0]?.message?.content;
 
     if (typeof text !== "string") {
       return errorResponse();
     }
 
-    return NextResponse.json(parseGeminiText(text), {
-      headers: corsHeaders,
-    });
+    return NextResponse.json(parseResponseText(text), { headers: corsHeaders });
   } catch {
     return errorResponse();
   }

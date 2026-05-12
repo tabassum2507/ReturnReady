@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAnswers } from "../context/AnswersContext";
 import { useResults, type Results } from "../context/ResultsContext";
+import FadeIn from "../components/FadeIn";
 
 const loadingMessages = [
   "Understanding your journey...",
@@ -18,6 +19,7 @@ export default function LoadingPage() {
   const { setResults } = useResults();
   const [messageIndex, setMessageIndex] = useState(0);
   const [hasError, setHasError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("Something went wrong. Please try again.");
   const [isGenerating, setIsGenerating] = useState(true);
   const hasStartedRequest = useRef(false);
 
@@ -50,7 +52,10 @@ export default function LoadingPage() {
       });
 
       if (!response.ok) {
-        throw new Error("Generation failed");
+        const body = await response.json().catch(() => ({}));
+        const msg = typeof body?.error === "string" ? body.error : "Something went wrong. Please try again.";
+        setErrorMessage(msg);
+        throw new Error(msg);
       }
 
       const result = (await response.json()) as Results;
@@ -81,17 +86,18 @@ export default function LoadingPage() {
   }, [generateKit]);
 
   return (
+    <FadeIn>
     <main className="flex min-h-screen items-center justify-center bg-off-white px-5 py-12 text-[#221F1C] sm:px-8">
       <section className="w-full max-w-xl rounded-lg border border-[#E9D8D0] bg-white px-6 py-10 text-center shadow-sm sm:px-10 sm:py-12">
         {hasError ? (
           <div className="mx-auto flex max-w-sm flex-col items-center">
             <h1 className="text-2xl font-bold leading-tight text-[#241B18] sm:text-3xl">
-              Something went wrong. Please try again.
+              {errorMessage}
             </h1>
             <button
               type="button"
               onClick={generateKit}
-              className="mt-8 rounded-md bg-coral px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#E8523A]/20 transition hover:bg-[#d94831] focus:outline-none focus:ring-4 focus:ring-[#E8523A]/25"
+              className="mt-8 rounded-md bg-coral px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#E8523A]/20 transition hover:bg-[#c94530] focus:outline-none focus:ring-4 focus:ring-[#E8523A]/25"
             >
               Try Again
             </button>
@@ -116,5 +122,6 @@ export default function LoadingPage() {
         )}
       </section>
     </main>
+    </FadeIn>
   );
 }

@@ -4,6 +4,7 @@ import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useResults } from "../context/ResultsContext";
+import FadeIn from "../components/FadeIn";
 
 declare global {
   interface Window {
@@ -67,6 +68,7 @@ export default function ResultsPage() {
         src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
         strategy="afterInteractive"
       />
+      <FadeIn>
       <main className="min-h-screen bg-off-white px-5 py-10 text-[#221F1C] sm:px-8 lg:px-12">
         <section className="mx-auto max-w-6xl">
           <header className="text-center">
@@ -98,7 +100,7 @@ export default function ResultsPage() {
               <button
                 type="button"
                 onClick={() => router.push("/loading")}
-                className="mt-5 rounded-md border border-teal px-4 py-2 text-sm font-bold text-teal transition hover:bg-teal hover:text-white focus:outline-none focus:ring-4 focus:ring-teal/15"
+                className="mt-5 rounded-md border border-teal px-4 py-2 text-sm font-bold text-teal transition hover:bg-[#0a5c60] hover:text-white focus:outline-none focus:ring-4 focus:ring-teal/15"
               >
                 Regenerate
               </button>
@@ -131,7 +133,7 @@ export default function ResultsPage() {
             <button
               type="button"
               onClick={handleDownloadPdf}
-              className="w-full rounded-md bg-coral px-6 py-4 text-base font-bold text-white shadow-lg shadow-[#E8523A]/20 transition hover:bg-[#d94831] focus:outline-none focus:ring-4 focus:ring-[#E8523A]/25 sm:w-auto"
+              className="w-full rounded-md bg-coral px-6 py-4 text-base font-bold text-white shadow-lg shadow-[#E8523A]/20 transition hover:bg-[#c94530] focus:outline-none focus:ring-4 focus:ring-[#E8523A]/25 sm:w-auto"
             >
               Download as PDF
             </button>
@@ -141,7 +143,7 @@ export default function ResultsPage() {
                 href="https://www.linkedin.com/shareArticle?mini=true&url=https://returnready.in&title=I+just+used+ReturnReady+to+prepare+my+comeback"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-md border border-teal px-5 py-3 text-center text-sm font-bold text-teal transition hover:bg-teal hover:text-white focus:outline-none focus:ring-4 focus:ring-teal/15"
+                className="rounded-md border border-teal px-5 py-3 text-center text-sm font-bold text-teal transition hover:bg-[#0a5c60] hover:text-white focus:outline-none focus:ring-4 focus:ring-teal/15"
               >
                 Share on LinkedIn
               </a>
@@ -149,7 +151,7 @@ export default function ResultsPage() {
                 href="https://wa.me/?text=I+just+used+ReturnReady+to+prepare+my+comeback.+If+you+know+a+woman+returning+to+work%2C+share+this+with+her%3A+https%3A%2F%2Freturnready.in"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-md border border-teal px-5 py-3 text-center text-sm font-bold text-teal transition hover:bg-teal hover:text-white focus:outline-none focus:ring-4 focus:ring-teal/15"
+                className="rounded-md border border-teal px-5 py-3 text-center text-sm font-bold text-teal transition hover:bg-[#0a5c60] hover:text-white focus:outline-none focus:ring-4 focus:ring-teal/15"
               >
                 Share on WhatsApp
               </a>
@@ -195,6 +197,7 @@ export default function ResultsPage() {
           </a>
         </footer>
       </main>
+      </FadeIn>
     </>
   );
 }
