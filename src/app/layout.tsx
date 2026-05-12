@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { AnswersProvider } from "./context/AnswersContext";
+import { ResultsProvider } from "./context/ResultsContext";
 import "./globals.css";
 
 const inter = Inter({
@@ -21,7 +22,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <AnswersProvider>{children}</AnswersProvider>
+        <AnswersProvider>
+          <ResultsProvider>{children}</ResultsProvider>
+        </AnswersProvider>
       </body>
     </html>
   );
