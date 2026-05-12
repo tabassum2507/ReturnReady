@@ -188,12 +188,12 @@ export default function ResultsPage() {
         <footer className="mt-10 border-t border-[#E9D8D0] pt-6 text-center text-sm font-medium text-[#5C524E]">
           Built by{" "}
           <a
-            href="https://www.linkedin.com/in/your-linkedin-url"
+            href="https://www.linkedin.com/in/tabassum-khanum/"
             target="_blank"
             rel="noopener noreferrer"
             className="font-bold text-teal underline-offset-4 hover:underline"
           >
-            Your Name
+            Tabassum Khanum
           </a>
         </footer>
       </main>
